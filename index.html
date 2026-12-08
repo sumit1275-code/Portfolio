@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumit Shekhar — OutSystems 11 Architecture &amp; Enterprise BPM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f4;
+    --bg-grid:rgba(30,58,95,0.055);
+    --surface:#ffffff;
+    --surface-2:#f7f9fb;
+    --ink:#0f1b2d;
+    --ink-2:#33465e;
+    --ink-dim:#6b7c91;
+    --navy:#1e3a5f;
+    --navy-soft:rgba(30,58,95,0.08);
+    --gold:#b8860b;
+    --gold-soft:rgba(184,134,11,0.12);
+    --line:rgba(15,27,45,0.12);
+    --line-soft:rgba(15,27,45,0.07);
+    --ok:#1f7a4d;
+    --ok-soft:rgba(31,122,77,0.12);
+    --warn:#a2620a;
+    --warn-soft:rgba(162,98,10,0.13);
+    --plan:#5b6b80;
+    --plan-soft:rgba(91,107,128,0.12);
+    --font-body:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --max:1080px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1520;
+      --bg-grid:rgba(180,200,225,0.05);
+      --surface:#131f2d;
+      --surface-2:#0f1a26;
+      --ink:#e8eef6;
+      --ink-2:#b3c3d4;
+      --ink-dim:#7f93a8;
+      --navy:#9dc0e8;
+      --navy-soft:rgba(157,192,232,0.10);
+      --gold:#d8ac4a;
+      --gold-soft:rgba(216,172,74,0.12);
+      --line:rgba(190,210,235,0.16);
+      --line-soft:rgba(190,210,235,0.09);
+      --ok:#4ec98c;
+      --ok-soft:rgba(78,201,140,0.14);
+      --warn:#e0a95a;
+      --warn-soft:rgba(224,169,90,0.14);
+      --plan:#8fa3b8;
+      --plan-soft:rgba(143,163,184,0.14);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px);
+    background-size:28px 28px,28px 28px;
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav__inner{
+    max-width:var(--max);margin:0 auto;padding:11px 24px;
+    display:flex;align-items:center;gap:22px;overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .nav__inner::-webkit-scrollbar{display:none}
+  .nav__mark{
+    font-family:var(--font-mono);font-size:12px;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--navy);
+    white-space:nowrap;padding-right:18px;border-right:1px solid var(--line);
+  }
+  .nav a{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;
+    color:var(--ink-dim);text-decoration:none;white-space:nowrap;
+    padding:4px 0;border-bottom:1.5px solid transparent;transition:.18s;
+  }
+  .nav a:hover{color:var(--navy);border-bottom-color:var(--gold)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 44px;border-bottom:1px solid var(--line-soft)}
+  .eyebrow{
+    font-family:var(--font-mono);font-size:11.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--gold);font-weight:500;
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--gold);display:block}
+  h1{
+    font-size:clamp(34px,5.2vw,54px);line-height:1.05;margin:0 0 14px;
+    font-weight:600;letter-spacing:-.02em;color:var(--ink);
+  }
+  .hero__role{
+    font-family:var(--font-mono);font-size:13px;color:var(--navy);
+    letter-spacing:.04em;margin-bottom:22px;
+  }
+  .hero__role span{color:var(--ink-dim);padding:0 8px}
+  .hero__lede{
+    font-size:18px;line-height:1.6;color:var(--ink-2);max-width:64ch;margin:0 0 30px;
+  }
+  .hero__lede strong{color:var(--ink);font-weight:600}
+  .stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);
+    border-radius:10px;overflow:hidden;
+  }
+  .stat{background:var(--surface);padding:18px 20px;min-width:0}
+  .stat__n{
+    font-family:var(--font-mono);font-size:26px;font-weight:600;
+    color:var(--navy);line-height:1.1;display:block;margin-bottom:4px;
+  }
+  .stat__l{font-size:12.5px;color:var(--ink-dim);line-height:1.35}
+
+  /* ---------- sections ---------- */
+  section{padding:56px 0;border-bottom:1px solid var(--line-soft)}
+  .sec__head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+  .sec__num{
+    font-family:var(--font-mono);font-size:11px;color:var(--gold);
+    font-weight:600;letter-spacing:.12em;
+  }
+  h2{
+    font-size:clamp(22px,3vw,29px);margin:0;font-weight:600;
+    letter-spacing:-.01em;line-height:1.2;
+  }
+  .sec__sub{color:var(--ink-dim);font-size:14.5px;margin:0 0 30px;max-width:70ch}
+  h3{font-size:17px;margin:34px 0 12px;font-weight:600;letter-spacing:-.005em}
+  h3:first-of-type{margin-top:0}
+  p{margin:0 0 16px;color:var(--ink-2)}
+  a{color:var(--navy)}
+  .muted{color:var(--ink-dim)}
+
+  /* ---------- layer diagram ---------- */
+  .layers{display:flex;flex-direction:column;gap:10px;margin:0 0 8px}
+  .layer{
+    display:grid;grid-template-columns:196px 1fr;gap:18px;align-items:center;
+    background:var(--surface);border:1px solid var(--line);
+    border-left:3px solid var(--navy);border-radius:8px;padding:14px 18px;
+    min-width:0;
+  }
+  .layer--data{border-left-color:var(--gold)}
+  .layer--bl{border-left-color:var(--navy)}
+  .layer--pres{border-left-color:#2f6f9e}
+  .layer__name{
+    font-family:var(--font-mono);font-size:12px;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+  }
+  .layer__name small{display:block;font-size:10.5px;font-weight:400;color:var(--ink-dim);letter-spacing:.02em;text-transform:none;margin-top:2px}
+  .layer__mods{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+  .chip{
+    font-family:var(--font-mono);font-size:11.5px;padding:3px 8px;
+    background:var(--surface-2);border:1px solid var(--line-soft);
+    border-radius:4px;color:var(--ink-2);white-space:nowrap;
+  }
+  .flowline{
+    display:flex;align-items:center;gap:8px;padding-left:196px;
+    font-family:var(--font-mono);font-size:11px;color:var(--ink-dim);margin:2px 0;
+  }
+  .flowline::before{content:"↓";color:var(--gold);font-size:14px}
+
+  /* ---------- table ---------- */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+  thead th{
+    text-align:left;padding:12px 16px;font-family:var(--font-mono);
+    font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--ink-dim);font-weight:500;border-bottom:1px solid var(--line);
+    background:var(--surface-2);position:sticky;top:0;
+  }
+  tbody td{padding:11px 16px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--ink-2)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+  td:first-child{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);font-weight:500;white-space:nowrap}
+  .status{
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;
+    text-transform:uppercase;padding:2.5px 8px;border-radius:4px;white-space:nowrap;
+    display:inline-block;
+  }
+  .s-built{background:var(--ok-soft);color:var(--ok)}
+  .s-prog{background:var(--warn-soft);color:var(--warn)}
+  .s-plan{background:var(--plan-soft);color:var(--plan)}
+
+  /* ---------- decision cards ---------- */
+  .decisions{display:grid;gap:14px}
+  .dec{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:18px 20px;min-width:0;
+    display:grid;grid-template-columns:26px 1fr;gap:14px;
+  }
+  .dec__n{
+    font-family:var(--font-mono);font-size:11px;color:var(--gold);
+    font-weight:600;padding-top:3px;
+  }
+  .dec__t{font-weight:600;color:var(--ink);margin:0 0 6px;font-size:15.5px}
+  .dec__b{margin:0;font-size:14.5px;color:var(--ink-2)}
+  .dec__b em{font-style:normal;font-family:var(--font-mono);font-size:12.5px;color:var(--ink-dim)}
+
+  /* ---------- project header ---------- */
+  .proj{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;margin-bottom:26px}
+  .proj__bar{
+    padding:18px 22px;background:var(--surface-2);
+    border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  }
+  .proj__name{font-size:18px;font-weight:600;margin:0 0 3px;color:var(--ink)}
+  .proj__meta{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-dim);letter-spacing:.03em}
+  .proj__body{padding:22px}
+  .proj__body > *:last-child{margin-bottom:0}
+
+  /* ---------- callout ---------- */
+  .callout{
+    border-left:3px solid var(--gold);background:var(--gold-soft);
+    padding:14px 18px;border-radius:0 8px 8px 0;margin:22px 0;
+    font-size:14.5px;color:var(--ink-2);
+  }
+  .callout strong{color:var(--ink)}
+
+  /* ---------- two-col ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .cols > *{min-width:0}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+
+  .list{margin:0;padding-left:18px;color:var(--ink-2);font-size:14.5px}
+  .list li{margin-bottom:8px}
+  .list code{font-family:var(--font-mono);font-size:12.5px;background:var(--navy-soft);padding:1px 5px;border-radius:3px;color:var(--navy)}
+
+  /* ---------- timeline ---------- */
+  .tl{position:relative;padding-left:26px;margin:0}
+  .tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1.5px;background:var(--line)}
+  .tl__item{position:relative;padding-bottom:22px}
+  .tl__item:last-child{padding-bottom:0}
+  .tl__item::before{
+    content:"";position:absolute;left:-25px;top:7px;width:9px;height:9px;
+    border-radius:50%;background:var(--surface);border:2px solid var(--navy);
+  }
+  .tl__when{font-family:var(--font-mono);font-size:11px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+  .tl__role{font-weight:600;color:var(--ink);font-size:15.5px;margin:2px 0 1px}
+  .tl__where{font-size:13.5px;color:var(--ink-dim)}
+
+  /* ---------- footer ---------- */
+  footer{padding:52px 0 64px;background:var(--surface-2);border-top:1px solid var(--line)}
+  .contact{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .contact a{
+    font-family:var(--font-mono);font-size:12.5px;text-decoration:none;
+    padding:9px 15px;border:1px solid var(--line);border-radius:7px;
+    color:var(--ink-2);background:var(--surface);transition:.18s;
+  }
+  .contact a:hover{border-color:var(--navy);color:var(--navy)}
+  .fine{font-size:12.5px;color:var(--ink-dim);margin-top:26px;max-width:70ch}
+
+  @media(max-width:640px){
+    .layer{grid-template-columns:1fr;gap:8px}
+    .flowline{padding-left:0}
+    .hero{padding:44px 0 34px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__inner">
+    <span class="nav__mark">Sumit Shekhar</span>
+    <a href="#profile">Profile</a>
+    <a href="#cliniccloud">ClinicCloud</a>
+    <a href="#safety">Safety App</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#background">Background</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Architecture portfolio</div>
+    <h1>Sumit Shekhar</h1>
+    <div class="hero__role">
+      OutSystems 11 Architecture <span>·</span> Enterprise BPM <span>·</span> Low-Code &amp; Intelligent Automation
+    </div>
+    <p class="hero__lede">
+      Fourteen years delivering case management, workflow orchestration and business rules platforms for
+      banking and insurance clients. I am now applying that architecture discipline to
+      <strong>OutSystems 11</strong> — two multi-module builds documented here, decision by decision.
+    </p>
+    <div class="stats">
+      <div class="stat"><span class="stat__n">14 yrs</span><span class="stat__l">Enterprise BPM &amp; application delivery</span></div>
+      <div class="stat"><span class="stat__n">10</span><span class="stat__l">Modules in the ClinicCloud build</span></div>
+      <div class="stat"><span class="stat__n">9</span><span class="stat__l">Modules in the safety alerting build</span></div>
+      <div class="stat"><span class="stat__n">O11</span><span class="stat__l">Architecture Specialist exam, Dec 2026</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="profile">
+  <div class="wrap">
+    <div class="sec__head"><span class="sec__num">01</span><h2>Profile</h2></div>
+    <p class="sec__sub">What this page is, and how to read it.</p>
+
+    <p>
+      I spent nine years on SS&C Chorus BPM and five on TIBCO BPM, running discovery workshops, solution design,
+      build, UAT and go-live for tier-1 financial services clients. That work taught me where enterprise
+      applications break: at module boundaries, at data scope, and at the point where one team's change
+      silently breaks another team's deployment.
+    </p>
+    <p>
+      Both projects below are my own builds, designed and documented to practise exactly those problems in
+      OutSystems 11. They are not client engagements. What they are is evidence: a tenancy model, a data
+      contract strategy, an audit design and a set of dependency rules that I can defend line by line in a
+      conversation.
+    </p>
+
+    <div class="callout">
+      <strong>Status, stated plainly.</strong> ClinicCloud core modules, security, tenancy and the booking
+      engine are built. The patient portal is in progress; admin consoles and the notification, payment and
+      EMR integrations are designed and scheduled. The safety alerting system has its alert lifecycle,
+      Twilio SMS and Google Maps integration working; the analytics dashboard and full sensor onboarding are
+      still to come.
+    </div>
+  </div>
+</section>
+
+<section id="cliniccloud">
+  <div class="wrap">
+    <div class="sec__head"><span class="sec__num">02</span><h2>ClinicCloud</h2></div>
+    <p class="sec__sub">Multi-tenant clinic management SaaS · OutSystems 11 · 2026 · ten modules</p>
+
+    <p>
+      A clinic operations platform where one deployment serves many clinics. Each tenant sees only its own
+      patients, providers, schedules and appointments. The architectural problem is not the CRUD — it is
+      proving that tenant scope cannot leak, that modules can change independently, and that every mutation
+      leaves an audit trail.
+    </p>
+
+    <h3>Layers and dependencies</h3>
+    <p class="muted" style="font-size:14px;margin-bottom:14px">
+      Dependencies flow one way only. A layer calls the layer beneath it; it never calls upward, and a screen
+      never touches an entity directly.
+    </p>
+
+    <div class="layers">
+      <div class="layer layer--pres">
+        <div class="layer__name">Presentation<small>screens, client actions, data binding</small></div>
+        <div class="layer__mods">
+          <span class="chip">PatientPortalUI</span>
+          <span class="chip">ClinicAdminUI</span>
+          <span class="chip">PlatformAdminUI</span>
+          <span class="chip">shared blocks</span>
+        </div>
+      </div>
+      <div class="flowline">one direction only — no upward references</div>
+      <div class="layer layer--bl">
+        <div class="layer__name">Business logic<small>rules, validation, orchestration, tenancy</small></div>
+        <div class="layer__mods">
+          <span class="chip">AppointmentMgmt</span>
+          <span class="chip">TenantCore</span>
+          <span class="chip">PatientCore</span>
+          <span class="chip">ProviderCore</span>
+          <span class="chip">AppointmentCore</span>
+          <span class="chip">ClinicCloudSecurity</span>
+        </div>
+      </div>
+      <div class="flowline">guards run before every read and write</div>
+      <div class="layer layer--data">
+        <div class="layer__name">Data<small>entities, static entities, DTOs, indexes</small></div>
+        <div class="layer__mods">
+          <span class="chip">11 entities</span>
+          <span class="chip">6 static entities</span>
+          <span class="chip">6 DTO structures</span>
+          <span class="chip">site properties</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:24px">
+      <strong>Two models, kept distinct.</strong> This build uses the classic three-layer split — presentation,
+      business logic, data. The OutSystems Architecture Canvas uses a different vocabulary: End-User, Core and
+      Foundation, with sub-layers inside each. They map closely but they are not the same thing, and conflating
+      them in an interview is the fastest way to lose an architecture panel.
+    </div>
+
+    <h3>Module map</h3>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Module</th><th>Layer</th><th>Responsibility</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PatientPortalUI</td><td>Presentation</td><td>Patient booking journey — directory, availability, booking, confirmation</td><td><span class="status s-prog">In progress</span></td></tr>
+          <tr><td>ClinicAdminUI</td><td>Presentation</td><td>Clinic operations — day view, providers, schedules</td><td><span class="status s-plan">Planned</span></td></tr>
+          <tr><td>PlatformAdminUI</td><td>Presentation</td><td>SaaS operator console — tenants, audit trail</td><td><span class="status s-plan">Planned</span></td></tr>
+          <tr><td>AppointmentMgmt</td><td>Business logic</td><td>Booking engine — availability masking, conflict detection, booking</td><td><span class="status s-built">Built</span></td></tr>
+          <tr><td>TenantCore</td><td>Business + data</td><td>Tenant lifecycle — registration, suspension, admin context</td><td><span class="status s-built">Built</span></td></tr>
+          <tr><td>PatientCore</td><td>Business + data</td><td>Patient guard and write actions over the patient entity</td><td><span class="status s-built">Built</span></td></tr>
+          <tr><td>ProviderCore</td><td>Business + data</td><td>Providers, schedules and rooms</td><td><span class="status s-built">Built</span></td></tr>
+          <tr><td>AppointmentCore</td><td>Business + data</td><td>Appointments and clinical notes</td><td><span class="status s-built">Built</span></td></tr>
+          <tr><td>ClinicCloudSecurity</td><td>Business + data</td><td>Tenant resolution, impersonation, audit write path</td><td><span class="status s-built">Built</span></td></tr>
+          <tr><td>ClinicCloudFoundation</td><td>Cross-cutting</td><td>Static entities, configuration, utilities, shared blocks</td><td><span class="status s-built">Built</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The rules the build enforces</h3>
+    <ul class="list">
+      <li><strong>Tenant guard on every read.</strong> <code>TenantId = GetTenantId()</code> is the first aggregate condition, always. An unscoped admin sees nothing, not everything.</li>
+      <li><strong>Writes go through business actions, never auto-generated CRUD</strong> — so status defaults, validation and audit run every time.</li>
+      <li><strong>Fetch-guarded-then-modify.</strong> You can only update what you were allowed to fetch.</li>
+      <li><strong>No cross-module aggregates.</strong> If the entity lives in another module, the screen calls a public action as a Data Action — it never reaches across the boundary.</li>
+      <li><strong>Parent validation before creating a child.</strong> Patient and provider must resolve inside the tenant before an appointment exists.</li>
+      <li><strong>Conflict detection in minutes-since-midnight</strong>, re-checked at write time, to avoid date arithmetic limits and double bookings.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <div class="sec__head"><span class="sec__num">03</span><h2>Smart Plant Safety Alert System</h2></div>
+    <p class="sec__sub">Low-code emergency alerting · OutSystems 11 · 2025 · nine modules</p>
+
+    <p>
+      Manufacturing plants lose critical minutes when emergency communication is manual. This build takes a
+      sensor threshold breach and pushes an alert to smartwatches and mobiles across SMS, email and app
+      notification, then tracks whether anyone acknowledged it. I wrote the BRD first and built against it.
+    </p>
+
+    <div class="cols">
+      <div>
+        <h3>Module structure</h3>
+        <ul class="list">
+          <li><code>SafetyConsoleUI</code> — raise, monitor and acknowledge alerts</li>
+          <li><code>AlertAnalyticsUI</code> — response reports and system performance <span class="muted">(planned)</span></li>
+          <li><code>AlertMgmt</code> — alert lifecycle, escalation, dispatch orchestration</li>
+          <li><code>AlertCore</code> — alert entity and state machine</li>
+          <li><code>SensorCore</code> — sensor registry and threshold-to-alert mapping</li>
+          <li><code>EmployeeCore</code> — employees, roles, channel preference</li>
+          <li><code>TwilioIntegration</code> — SMS wrapper</li>
+          <li><code>MapsIntegration</code> — Google Maps via Forge component</li>
+          <li><code>SafetyFoundation</code> — configuration, utilities, shared blocks</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Acceptance criteria (BRD)</h3>
+        <div class="tblwrap" style="margin-bottom:18px">
+          <table style="min-width:0">
+            <thead><tr><th>Requirement</th><th>Target</th></tr></thead>
+            <tbody>
+              <tr><td>Alert delivery</td><td>Within 5 seconds of detection</td></tr>
+              <tr><td>Sensor coverage</td><td>90% of plant IoT sensors</td></tr>
+              <tr><td>Channels</td><td>SMS, email, app notification</td></tr>
+              <tr><td>Operator onboarding</td><td>Under 2 hours of training</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:13.5px">
+          These are the targets written into the BRD, not measured production results. The alerting path,
+          Twilio and Maps integration are built; the dashboard and full sensor onboarding are not.
+        </p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Why the integrations are wrapped.</strong> Twilio and Google Maps sit behind their own modules.
+      A screen never calls an external endpoint directly. Swapping SMS provider or rotating credentials
+      touches one module and no business logic — the same reason the Foundation layer exists at all.
+    </div>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="wrap">
+    <div class="sec__head"><span class="sec__num">04</span><h2>Decisions and trade-offs</h2></div>
+    <p class="sec__sub">Each entry is a choice I made, the alternative I rejected, and why.</p>
+
+    <div class="decisions">
+      <div class="dec">
+        <div class="dec__n">01</div>
+        <div>
+          <p class="dec__t">Tenant ID column, not a database per tenant</p>
+          <p class="dec__b">Every clinic's records sit in the same database, and each row is tagged with the clinic it belongs to. When someone signs in, the system works out which clinic they belong to and every query carries that tag — so one clinic can never see another's patients. <em>The alternative:</em> a separate database for each clinic. That isolates harder, but every new customer means another deployment, another backup and another upgrade to run. With many small clinics, one database plus a reliable tag is the simpler thing to keep correct.</p>
+        </div>
+      </div>
+      <div class="dec">
+        <div class="dec__n">02</div>
+        <div>
+          <p class="dec__t">Cross-module references as plain IDs, not foreign keys</p>
+          <p class="dec__b">Modules stay autonomous and deployable on their own lifecycle; integrity is enforced by guard actions instead of the database. <em>Rejected:</em> cross-module FKs, which give referential integrity but couple deployment order and break independent lifecycles. Same-module relationships do use real FKs with protect-on-delete.</p>
+        </div>
+      </div>
+      <div class="dec">
+        <div class="dec__n">03</div>
+        <div>
+          <p class="dec__t">DTO contracts instead of entities at module boundaries</p>
+          <p class="dec__b">Consumers receive <code>PatientDetail</code>, not <code>Patient</code>. The entity can gain columns, indexes or internal fields without breaking any caller. <em>Rejected:</em> exposing entities directly — faster to build, but every schema change becomes a cross-module breaking change.</p>
+        </div>
+      </div>
+      <div class="dec">
+        <div class="dec__n">04</div>
+        <div>
+          <p class="dec__t">A single audit write path</p>
+          <p class="dec__b">Every mutation calls <code>LogAudit</code>; nothing else writes to the audit entity. Privileged tenant switching is flagged <code>IsCrossTenant = true</code>. <em>Rejected:</em> per-module audit writes, which drift in format and let a new developer forget the audit entirely.</p>
+        </div>
+      </div>
+      <div class="dec">
+        <div class="dec__n">05</div>
+        <div>
+          <p class="dec__t">Fail-closed tenancy</p>
+          <p class="dec__b">If a tenant cannot be resolved, the query returns nothing rather than everything. The failure mode of a missing guard is an empty screen, not a data leak. <em>Rejected:</em> default-open queries with a filter applied at the screen — one forgotten filter is a cross-tenant breach.</p>
+        </div>
+      </div>
+      <div class="dec">
+        <div class="dec__n">06</div>
+        <div>
+          <p class="dec__t">Conflict detection in minutes-since-midnight</p>
+          <p class="dec__b">Two patients can try to book the same 10:30 slot at the same moment. To catch that, times are turned into plain numbers — 10:30 becomes 630 minutes from midnight — and the numbers are compared instead of clock times. Numbers are easier to compare, avoid the platform's awkward date arithmetic, and still behave when a booking runs past midnight. The check runs again as the booking is saved, not only when the slot list is drawn, so the second person is turned away rather than quietly overwriting the first. <em>The alternative:</em> comparing clock times directly, which is harder to reason about across midnight and runs into platform limits.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="background">
+  <div class="wrap">
+    <div class="sec__head"><span class="sec__num">05</span><h2>Background</h2></div>
+    <p class="sec__sub">Where the enterprise delivery experience comes from.</p>
+
+    <div class="cols">
+      <div>
+        <div class="tl">
+          <div class="tl__item">
+            <div class="tl__when">Nov 2025 — Present</div>
+            <div class="tl__role">Senior Consultant, Intelligent Automation &amp; BPM</div>
+            <div class="tl__where">ai4process · Pune</div>
+          </div>
+          <div class="tl__item">
+            <div class="tl__when">Jan 2022 — Nov 2025</div>
+            <div class="tl__role">Senior Consultant, BPM Specialist</div>
+            <div class="tl__where">Atos (Eviden) · Pune</div>
+          </div>
+          <div class="tl__item">
+            <div class="tl__when">Nov 2017 — Dec 2021</div>
+            <div class="tl__role">Senior AWD Developer</div>
+            <div class="tl__where">OSB India · Bangalore</div>
+          </div>
+          <div class="tl__item">
+            <div class="tl__when">Nov 2012 — Nov 2017</div>
+            <div class="tl__role">BPM Developer &amp; Consultant</div>
+            <div class="tl__where">Accenture · Bangalore</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Platforms</h3>
+        <ul class="list">
+          <li><strong>SS&C Chorus BPM</strong> — nine years, including AWD3 → AWD10 → AWD20 upgrade programmes and Ops Analytics</li>
+          <li><strong>TIBCO BPM</strong> — five years, enterprise integration and platform stabilisation</li>
+          <li><strong>Creatio</strong> — Advanced Developer, Solution Consultant, No-Code Creator certified</li>
+          <li><strong>OutSystems 11</strong> — Associate Developer certified; Architecture Specialist exam December 2026</li>
+        </ul>
+        <h3>Certifications</h3>
+        <ul class="list">
+          <li>OutSystems 11 Associate Developer — 2023</li>
+          <li>OutSystems Architecture Specialist (O11) — exam 23 December 2026</li>
+          <li>Creatio Advanced Developer, Solution Consultant, No-Code Creator — 2026</li>
+          <li>Creatio.ai Basic Level — 2026</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="sec__head"><span class="sec__num">06</span><h2>Contact</h2></div>
+    <p style="max-width:62ch">
+      Open to OutSystems architecture, technical lead and BPM solution design roles — onsite anywhere, or
+      fully remote. If you want to talk through any decision on this page, I would rather have that
+      conversation than send a CV.
+    </p>
+    <div class="contact">
+      <a href="mailto:sumit1275@gmail.com">sumit1275@gmail.com</a>
+      <a href="https://www.linkedin.com/in/sumit-shekhar-b3762620" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="tel:+917709140523">+91 77091 40523</a>
+    </div>
+    <p class="fine">
+      ClinicCloud and the Smart Plant Safety Alert System are independent builds. Client names and client
+      material from my employment are deliberately excluded from this page.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
